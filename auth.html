@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1628">
+<meta name="format-detection" content="telephone=no">
+<title>登录 · 出行助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0a1628;
+    --navy:#0f2544;
+    --navy-mid:#1a3a6b;
+    --navy-light:#2d5694;
+    --blue-accent:#4a7fc9;
+    --gold:#c9a961;
+    --gold-soft:#d4b87a;
+    --cream:#f4f1ea;
+    --paper:#faf8f3;
+    --ink:#0a1628;
+    --ink-soft:#3a4a62;
+    --ink-mute:#7a8599;
+    --line:rgba(10,22,40,.10);
+    --line-gold:rgba(201,169,97,.3);
+    --safe-top:env(safe-area-inset-top);
+    --safe-bottom:env(safe-area-inset-bottom);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden;width:100%;min-height:100vh}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Manrope','Noto Serif SC',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--navy-deep);color:var(--cream);
+    font-weight:400;font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;position:relative;
+  }
+
+  /* Decorative background */
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(201,169,97,.15), transparent 45%),
+      radial-gradient(circle at 15% 85%, rgba(74,127,201,.12), transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(45,86,148,.08), transparent 60%);
+  }
+
+  /* Grain texture */
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .03 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:.4;
+  }
+
+  .serif{font-family:'Cormorant Garamond','Noto Serif SC',serif}
+  .mono{font-family:'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+
+  /* HEADER */
+  .header{
+    position:relative;z-index:10;
+    padding:calc(var(--safe-top) + 14px) 20px 14px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .back-btn{
+    width:38px;height:38px;
+    border:1px solid rgba(201,169,97,.25);
+    background:rgba(244,241,234,.03);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--gold-soft);
+    transition:all .25s;
+  }
+  .back-btn:active{transform:scale(.95);background:rgba(201,169,97,.1)}
+  .back-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .header-logo{
+    font-family:'Cormorant Garamond',serif;
+    font-size:18px;font-weight:500;color:var(--cream);
+    letter-spacing:.02em;
+  }
+  .header-logo em{font-style:italic;color:var(--gold)}
+
+  /* MAIN */
+  .main{
+    position:relative;z-index:5;
+    padding:20px 24px 40px;
+    min-height:calc(100vh - 80px);
+  }
+
+  .welcome-label{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:18px;
+  }
+  .welcome-label-line{width:32px;height:1px;background:var(--gold)}
+  .welcome-label span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--gold-soft);
+  }
+
+  .welcome-title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:44px;font-weight:400;line-height:1;
+    color:var(--cream);letter-spacing:-.01em;
+    margin-bottom:12px;
+  }
+  .welcome-title em{font-style:italic;color:var(--gold);font-weight:300}
+  .welcome-title .subtitle{
+    display:block;font-family:'Noto Serif SC',serif;
+    font-size:12px;font-weight:400;
+    color:rgba(244,241,234,.5);letter-spacing:.3em;
+    margin-top:14px;
+  }
+
+  .welcome-desc{
+    font-size:13px;line-height:1.7;
+    color:rgba(244,241,234,.65);
+    margin-top:16px;max-width:300px;
+  }
+
+  /* MODE SWITCH */
+  .mode-switch{
+    display:flex;gap:0;
+    margin:36px 0 24px;
+    border-bottom:1px solid rgba(201,169,97,.15);
+  }
+  .mode-tab{
+    flex:1;padding:14px 0;
+    background:transparent;border:none;
+    color:rgba(244,241,234,.4);
+    font-family:inherit;font-size:13px;font-weight:500;
+    letter-spacing:.1em;text-transform:uppercase;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all .25s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .mode-tab-num{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px;font-style:italic;color:var(--gold);opacity:.5;
+  }
+  .mode-tab.active{color:var(--cream);border-bottom-color:var(--gold)}
+  .mode-tab.active .mode-tab-num{opacity:1}
+
+  /* FORM */
+  .form-panel{
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .form-field{
+    display:flex;flex-direction:column;gap:6px;
+    border-bottom:1px solid rgba(201,169,97,.15);
+    padding:4px 0 12px;
+    transition:border-color .3s;
+  }
+  .form-field:focus-within{border-bottom-color:var(--gold)}
+  .form-field label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--gold-soft);
+  }
+  .form-field-input{
+    display:flex;align-items:center;gap:10px;
+  }
+  .form-prefix{
+    font-family:'Cormorant Garamond',serif;
+    font-size:18px;color:var(--gold-soft);
+    padding-right:12px;
+    border-right:1px solid rgba(201,169,97,.2);
+  }
+  .form-field input{
+    flex:1;
+    background:transparent;border:none;outline:none;
+    color:var(--cream);
+    font-family:'Cormorant Garamond',serif;
+    font-size:20px;font-weight:500;
+    padding:4px 0;
+  }
+  .form-field input::placeholder{color:rgba(244,241,234,.25);font-style:italic}
+  .code-btn{
+    background:transparent;border:1px solid rgba(201,169,97,.3);
+    padding:8px 14px;cursor:pointer;
+    color:var(--gold-soft);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;
+    transition:all .25s;
+  }
+  .code-btn:active{transform:scale(.97)}
+  .code-btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* CHECKBOX */
+  .form-agree{
+    display:flex;align-items:flex-start;gap:10px;
+    margin-top:8px;cursor:pointer;
+  }
+  .checkbox{
+    width:16px;height:16px;flex-shrink:0;
+    border:1px solid rgba(201,169,97,.4);
+    background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:1px;
+    transition:all .2s;
+  }
+  .checkbox.checked{background:var(--gold);border-color:var(--gold)}
+  .checkbox.checked::after{
+    content:'';width:8px;height:5px;
+    border-left:2px solid var(--navy-deep);
+    border-bottom:2px solid var(--navy-deep);
+    transform:rotate(-45deg) translateY(-2px);
+  }
+  .form-agree-text{
+    font-size:11px;color:rgba(244,241,234,.55);
+    line-height:1.6;
+  }
+  .form-agree-text a{color:var(--gold-soft);text-decoration:none;border-bottom:1px solid var(--line-gold)}
+
+  /* SUBMIT */
+  .btn-submit{
+    width:100%;padding:18px;margin-top:12px;
+    background:var(--gold);color:var(--navy-deep);
+    border:none;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:600;
+    letter-spacing:.2em;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    transition:all .25s;
+  }
+  .btn-submit:active{transform:scale(.98);background:var(--gold-soft)}
+  .btn-submit svg{width:16px;height:16px}
+  .btn-submit:disabled{opacity:.4;cursor:not-allowed}
+
+  /* DIVIDER */
+  .divider{
+    display:flex;align-items:center;gap:14px;
+    margin:32px 0 20px;
+  }
+  .divider-line{flex:1;height:1px;background:rgba(201,169,97,.15)}
+  .divider-text{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.2em;
+    text-transform:uppercase;color:rgba(244,241,234,.4);
+  }
+
+  /* SOCIAL */
+  .social-row{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .social-btn{
+    padding:14px 0;
+    background:rgba(244,241,234,.04);
+    border:1px solid rgba(201,169,97,.15);
+    cursor:pointer;color:var(--cream);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    transition:all .25s;
+    font-family:inherit;
+  }
+  .social-btn:active{transform:scale(.97);border-color:var(--gold-soft)}
+  .social-btn svg{width:22px;height:22px}
+  .social-btn span{font-size:10px;letter-spacing:.05em;color:rgba(244,241,234,.7)}
+
+  /* FOOTER TEXT */
+  .footer-note{
+    text-align:center;margin-top:32px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.15em;
+    color:rgba(244,241,234,.3);
+  }
+  .footer-note .domain{color:var(--gold-soft)}
+
+  /* Decorative serif flourish */
+  .flourish{
+    position:absolute;
+    top:180px;right:-40px;
+    font-family:'Cormorant Garamond',serif;
+    font-size:180px;font-weight:300;font-style:italic;
+    color:rgba(201,169,97,.05);
+    pointer-events:none;user-select:none;
+    line-height:1;z-index:1;
+  }
+
+  /* TOAST */
+  .toast{
+    position:fixed;top:calc(var(--safe-top) + 70px);
+    left:50%;transform:translateX(-50%) translateY(-20px);
+    background:var(--navy);color:var(--cream);
+    padding:10px 18px;font-size:12px;letter-spacing:.05em;
+    z-index:200;opacity:0;transition:all .3s;pointer-events:none;
+    border-left:2px solid var(--gold);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Animations */
+  .fade-in{animation:fadeIn .7s ease backwards}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in:nth-child(1){animation-delay:0s}
+  .fade-in:nth-child(2){animation-delay:.08s}
+  .fade-in:nth-child(3){animation-delay:.16s}
+  .fade-in:nth-child(4){animation-delay:.24s}
+  .fade-in:nth-child(5){animation-delay:.32s}
+  .fade-in:nth-child(6){animation-delay:.4s}
+
+  @media (min-width:414px){
+    .welcome-title{font-size:48px}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <button class="back-btn" onclick="history.back()" aria-label="返回">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="header-logo">出行<em>助手</em></div>
+  <div style="width:38px"></div>
+</header>
+
+<div class="flourish">旅</div>
+
+<main class="main">
+  <div class="welcome-label fade-in">
+    <div class="welcome-label-line"></div>
+    <span>Welcome · 欢迎</span>
+  </div>
+
+  <h1 class="welcome-title fade-in" id="welcomeTitle">
+    尊享<br><em>商旅之道</em>
+    <span class="subtitle">智 者 所 择</span>
+  </h1>
+
+  <p class="welcome-desc fade-in" id="welcomeDesc">
+    登录您的账户，管理差旅行程、积分资产与收藏方案。
+  </p>
+
+  <div class="mode-switch fade-in">
+    <button class="mode-tab active" data-mode="login">
+      <span class="mode-tab-num">i.</span>登录
+    </button>
+    <button class="mode-tab" data-mode="register">
+      <span class="mode-tab-num">ii.</span>注册
+    </button>
+  </div>
+
+  <!-- LOGIN PANEL -->
+  <div class="form-panel fade-in" id="loginPanel">
+    <div class="form-field">
+      <label>Phone · 手机号</label>
+      <div class="form-field-input">
+        <span class="form-prefix">+86</span>
+        <input type="tel" placeholder="138 0000 0000" maxlength="11" />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Code · 验证码</label>
+      <div class="form-field-input">
+        <input type="text" placeholder="六位数字验证码" maxlength="6" style="letter-spacing:.3em" />
+        <button class="code-btn" onclick="sendCode(this)">获取</button>
+      </div>
+    </div>
+
+    <div class="form-agree" onclick="toggleAgree(this)">
+      <div class="checkbox checked"></div>
+      <div class="form-agree-text">
+        我已阅读并同意 <a href="#">《服务协议》</a> 与 <a href="#">《隐私政策》</a>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="submitAuth('login')">
+      登录账户
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">或使用 · Or</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="social-row">
+      <button class="social-btn" onclick="socialLogin('wechat')">
+        <svg viewBox="0 0 24 24" fill="#4caf50"><path d="M8.5 3C4.36 3 1 5.69 1 9.05c0 1.84 1 3.47 2.63 4.58L3 16l2.65-1.43c.68.17 1.4.28 2.15.33-.13-.5-.2-1.01-.2-1.55 0-3.25 3.13-5.9 6.98-5.9.17 0 .33.02.5.03C14.32 4.94 11.68 3 8.5 3zM6 7.5a1 1 0 110 2 1 1 0 010-2zm5 0a1 1 0 110 2 1 1 0 010-2zm4.58 1.95c-3.58 0-6.48 2.17-6.48 4.85 0 2.68 2.9 4.85 6.48 4.85.72 0 1.42-.1 2.08-.27L20 19.85l-.58-2c1.42-.97 2.35-2.4 2.35-4.03 0-2.68-2.9-4.85-6.19-4.85zm-2.3 3.35a.8.8 0 110 1.6.8.8 0 010-1.6zm4.6 0a.8.8 0 110 1.6.8.8 0 010-1.6z"/></svg>
+        <span>微信</span>
+      </button>
+      <button class="social-btn" onclick="socialLogin('alipay')">
+        <svg viewBox="0 0 24 24" fill="#1677ff"><path d="M4 4h16v13.5c-2-.8-5-2-8-3 1-1.5 1.8-3.2 2.3-5H10v-1.5h3.5V6H10V5H8.5v1H5v1.5h3.5V8H5.5v1.5h6c-.4 1.3-1 2.5-1.7 3.7C8 12.5 5.8 11.8 4 11.5V4zm0 8.8c2 .3 4.3 1 6.5 1.8-1.4 1.8-3.2 2.9-4.9 2.9-1.8 0-3.2-1-3.2-2.5 0-.9.7-1.7 1.6-2.2z"/></svg>
+        <span>支付宝</span>
+      </button>
+      <button class="social-btn" onclick="socialLogin('apple')">
+        <svg viewBox="0 0 24 24" fill="#f4f1ea"><path d="M17.05 12.04c-.03-2.5 2.04-3.7 2.13-3.76-1.17-1.7-2.98-1.93-3.62-1.96-1.54-.16-3.01.9-3.79.9-.8 0-1.99-.88-3.28-.86-1.68.03-3.25 1-4.11 2.51-1.77 3.06-.45 7.58 1.25 10.07.85 1.22 1.85 2.58 3.14 2.53 1.27-.05 1.74-.82 3.28-.82 1.52 0 1.97.82 3.28.79 1.36-.02 2.22-1.24 3.04-2.46.96-1.41 1.36-2.78 1.38-2.85-.03-.01-2.65-1.02-2.7-4.04zm-2.49-7.43c.7-.85 1.17-2.03 1.04-3.21-1.01.04-2.23.67-2.95 1.52-.65.75-1.21 1.95-1.06 3.1 1.12.09 2.27-.57 2.97-1.41z"/></svg>
+        <span>Apple</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- REGISTER PANEL (hidden initially) -->
+  <div class="form-panel fade-in" id="registerPanel" style="display:none">
+    <div class="form-field">
+      <label>Name · 称呼</label>
+      <div class="form-field-input">
+        <input type="text" placeholder="您希望如何被称呼" />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Phone · 手机号</label>
+      <div class="form-field-input">
+        <span class="form-prefix">+86</span>
+        <input type="tel" placeholder="138 0000 0000" maxlength="11" />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Code · 验证码</label>
+      <div class="form-field-input">
+        <input type="text" placeholder="六位数字验证码" maxlength="6" style="letter-spacing:.3em" />
+        <button class="code-btn" onclick="sendCode(this)">获取</button>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Invite · 邀请码 (选填)</label>
+      <div class="form-field-input">
+        <input type="text" placeholder="拥有邀请码可享迎新礼遇" />
+      </div>
+    </div>
+
+    <div class="form-agree" onclick="toggleAgree(this)">
+      <div class="checkbox"></div>
+      <div class="form-agree-text">
+        我已阅读并同意 <a href="#">《服务协议》</a>、<a href="#">《隐私政策》</a> 与 <a href="#">《会员公约》</a>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="submitAuth('register')">
+      创建账户
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div class="footer-note">
+    Secured by 256-bit TLS · <span class="domain">chuxing.help</span>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Mode switch
+  const modeTabs = document.querySelectorAll('.mode-tab');
+  const loginPanel = document.getElementById('loginPanel');
+  const registerPanel = document.getElementById('registerPanel');
+  const welcomeTitle = document.getElementById('welcomeTitle');
+  const welcomeDesc = document.getElementById('welcomeDesc');
+
+  modeTabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      modeTabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      if(navigator.vibrate) navigator.vibrate(8);
+
+      const mode = tab.dataset.mode;
+      if(mode === 'login'){
+        loginPanel.style.display = '';
+        registerPanel.style.display = 'none';
+        welcomeTitle.innerHTML = '尊享<br><em>商旅之道</em><span class="subtitle">智 者 所 择</span>';
+        welcomeDesc.textContent = '登录您的账户，管理差旅行程、积分资产与收藏方案。';
+      } else {
+        loginPanel.style.display = 'none';
+        registerPanel.style.display = '';
+        welcomeTitle.innerHTML = '开启<br><em>尊贵之旅</em><span class="subtitle">精 英 之 选</span>';
+        welcomeDesc.textContent = '创建您的专属账户，即刻享受智能差旅规划与会员礼遇。';
+      }
+
+      loginPanel.querySelectorAll('.fade-in, .form-field, .btn-submit').forEach(el=>{
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+    });
+  });
+
+  // Toggle agreement
+  function toggleAgree(el){
+    const cb = el.querySelector('.checkbox');
+    cb.classList.toggle('checked');
+    if(navigator.vibrate) navigator.vibrate(8);
+  }
+
+  // Send code
+  function sendCode(btn){
+    if(btn.disabled) return;
+    if(navigator.vibrate) navigator.vibrate(10);
+    btn.disabled = true;
+    let n = 60;
+    btn.textContent = n + 's';
+    const timer = setInterval(()=>{
+      n--;
+      if(n <= 0){
+        clearInterval(timer);
+        btn.textContent = '重发';
+        btn.disabled = false;
+      } else {
+        btn.textContent = n + 's';
+      }
+    }, 1000);
+    showToast('验证码已发送');
+  }
+
+  // Submit
+  function submitAuth(mode){
+    if(navigator.vibrate) navigator.vibrate(15);
+    const btn = event.currentTarget;
+    const original = btn.innerHTML;
+    btn.innerHTML = mode === 'login' ? '正在登录…' : '正在创建账户…';
+    btn.disabled = true;
+    setTimeout(()=>{
+      showToast(mode === 'login' ? '登录成功，即将跳转…' : '账户创建成功');
+      setTimeout(()=>{
+        window.location.href = 'index.html';
+      }, 1000);
+    }, 1400);
+  }
+
+  // Social login
+  function socialLogin(provider){
+    if(navigator.vibrate) navigator.vibrate(10);
+    const names = {wechat:'微信', alipay:'支付宝', apple:'Apple'};
+    showToast('正在唤起 ' + names[provider] + ' 授权…');
+  }
+
+  // Toast
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2000);
+  }
+
+  // Prevent multi-touch zoom
+  document.body.addEventListener('touchstart', (e)=>{
+    if(e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+</script>
+
+</body>
+</html>

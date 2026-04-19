@@ -1,0 +1,19 @@
+{
+  "name": "chuxing-help",
+  "version": "1.0.0",
+  "description": "出行助手 · 商务差旅智能决策平台",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 3000",
+    "dev": "python3 -m http.server 3000"
+  },
+  "keywords": [
+    "travel",
+    "business-travel",
+    "flight",
+    "hotel",
+    "mobile-h5"
+  ],
+  "author": "chuxing.help",
+  "license": "UNLICENSED"
+}
