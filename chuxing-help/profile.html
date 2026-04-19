@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1628">
+<meta name="format-detection" content="telephone=no">
+<title>个人中心 · 出行助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0a1628;--navy:#0f2544;--navy-mid:#1a3a6b;--navy-light:#2d5694;
+    --blue-accent:#4a7fc9;--gold:#c9a961;--gold-soft:#d4b87a;
+    --cream:#f4f1ea;--paper:#faf8f3;
+    --ink:#0a1628;--ink-soft:#3a4a62;--ink-mute:#7a8599;
+    --line:rgba(10,22,40,.10);--line-gold:rgba(201,169,97,.3);
+    --safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden;width:100%}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    font-family:'Manrope','Noto Serif SC',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--paper);color:var(--ink);
+    font-weight:400;font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(72px + var(--safe-bottom));
+    min-height:100vh;
+  }
+  .serif{font-family:'Cormorant Garamond','Noto Serif SC',serif}
+  .mono{font-family:'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+
+  /* PROFILE HERO */
+  .profile-hero{
+    background:var(--navy-deep);color:var(--cream);
+    padding:calc(var(--safe-top) + 20px) 20px 28px;
+    position:relative;overflow:hidden;
+  }
+  .profile-hero::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(201,169,97,.18), transparent 55%),
+      radial-gradient(circle at 10% 100%, rgba(74,127,201,.15), transparent 50%);
+  }
+  .profile-hero::after{
+    content:'我';position:absolute;
+    top:30px;right:-20px;
+    font-family:'Cormorant Garamond',serif;
+    font-size:180px;font-weight:300;font-style:italic;
+    color:rgba(201,169,97,.05);
+    pointer-events:none;user-select:none;line-height:1;
+  }
+  .profile-top{
+    position:relative;z-index:2;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:20px;
+  }
+  .profile-top .logo{display:flex;align-items:baseline;gap:6px}
+  .profile-top .logo-mark{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream)}
+  .profile-top .logo-mark em{font-style:italic;color:var(--gold)}
+  .profile-top-icon{
+    width:36px;height:36px;
+    border:1px solid rgba(201,169,97,.25);
+    background:rgba(244,241,234,.03);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--gold-soft);transition:all .25s;
+  }
+  .profile-top-icon:active{transform:scale(.95)}
+  .profile-top-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+
+  .profile-info{
+    position:relative;z-index:2;
+    display:flex;align-items:center;gap:16px;
+    margin-top:8px;
+  }
+  .profile-avatar{
+    width:68px;height:68px;flex-shrink:0;
+    background:linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+    border:1px solid var(--line-gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    font-size:30px;font-weight:400;color:var(--gold);
+    font-style:italic;
+  }
+  .profile-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:28px;font-weight:500;color:var(--cream);
+    line-height:1.1;letter-spacing:-.01em;
+  }
+  .profile-name em{font-style:italic;color:var(--gold-soft);font-size:16px;margin-left:6px;font-weight:400}
+  .profile-meta{
+    margin-top:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.1em;color:rgba(244,241,234,.55);
+  }
+  .profile-meta .dot{color:var(--gold-soft);margin:0 6px}
+
+  /* TIER CARD */
+  .tier-card{
+    position:relative;z-index:2;
+    margin-top:22px;padding:14px 16px;
+    background:rgba(244,241,234,.05);
+    border:1px solid rgba(201,169,97,.2);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .tier-left .mono{color:var(--gold-soft);margin-bottom:4px;font-size:9px}
+  .tier-level{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:500;color:var(--gold-soft);
+    font-style:italic;line-height:1;
+  }
+  .tier-progress{
+    margin-top:8px;width:160px;height:2px;
+    background:rgba(201,169,97,.15);position:relative;
+  }
+  .tier-progress-fill{
+    position:absolute;top:0;left:0;height:100%;
+    background:var(--gold);width:72%;
+  }
+  .tier-progress-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;color:rgba(244,241,234,.55);
+    letter-spacing:.1em;margin-top:4px;
+  }
+  .tier-right{text-align:right}
+  .tier-right .mono{color:var(--gold-soft);margin-bottom:4px;font-size:9px}
+  .tier-points{
+    font-family:'Cormorant Garamond',serif;
+    font-size:26px;font-weight:600;color:var(--cream);line-height:1;
+  }
+  .tier-points small{font-size:11px;color:rgba(244,241,234,.5);font-weight:400;margin-left:3px}
+
+  /* QUICK STATS */
+  .quick-stats{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    background:#fff;
+    margin:0 16px;
+    margin-top:-20px;
+    position:relative;z-index:5;
+    border:1px solid var(--line);
+    box-shadow:0 10px 40px -15px rgba(10,22,40,.2);
+  }
+  .quick-stat{
+    padding:16px 10px;text-align:center;cursor:pointer;
+    position:relative;transition:background .2s;
+  }
+  .quick-stat:not(:last-child)::after{
+    content:'';position:absolute;right:0;top:20%;bottom:20%;
+    width:1px;background:var(--line);
+  }
+  .quick-stat:active{background:rgba(201,169,97,.05)}
+  .quick-stat-num{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:600;color:var(--navy-deep);
+    line-height:1;
+  }
+  .quick-stat-num em{font-style:italic;color:var(--gold);font-size:14px;margin-left:1px}
+  .quick-stat-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;color:var(--ink-mute);letter-spacing:.1em;
+    text-transform:uppercase;margin-top:4px;
+  }
+
+  /* SECTION */
+  .section-header{
+    padding:28px 20px 12px;
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .section-header h3{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:600;color:var(--navy-deep);
+  }
+  .section-header h3 em{font-style:italic;color:var(--gold)}
+  .section-header .view-all{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--gold);letter-spacing:.12em;
+    text-transform:uppercase;text-decoration:none;
+    display:flex;align-items:center;gap:4px;
+  }
+  .section-header .view-all svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+  /* ORDER PREVIEW */
+  .order-preview{
+    margin:0 16px;background:#fff;border:1px solid var(--line);
+    padding:16px;cursor:pointer;transition:all .25s;
+  }
+  .order-preview:active{transform:scale(.99)}
+  .order-preview-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-bottom:12px;margin-bottom:12px;
+    border-bottom:1px dashed var(--line);
+  }
+  .order-preview-head-left{display:flex;align-items:center;gap:10px}
+  .order-preview-icon{
+    width:32px;height:32px;
+    background:linear-gradient(135deg, var(--navy-deep), var(--navy-mid));
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:15px;
+  }
+  .order-preview-title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:14px;font-weight:600;color:var(--navy-deep);
+  }
+  .order-preview-title small{
+    display:block;font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-mute);
+    letter-spacing:.08em;margin-top:2px;font-weight:400;
+  }
+  .order-preview-tag{
+    padding:3px 8px;font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.1em;
+    background:rgba(42,138,76,.1);color:#2a8a4c;
+  }
+  .order-preview-tag.pending{background:rgba(201,169,97,.12);color:var(--gold)}
+  .order-preview-route{
+    display:flex;align-items:center;gap:10px;
+  }
+  .opr-side{flex:0 0 auto}
+  .opr-side.right{text-align:right}
+  .opr-time{
+    font-family:'Cormorant Garamond',serif;
+    font-size:20px;font-weight:500;color:var(--navy-deep);line-height:1;
+  }
+  .opr-city{font-size:11px;color:var(--ink-mute);letter-spacing:.05em;margin-top:2px}
+  .opr-middle{flex:1;text-align:center}
+  .opr-date{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-mute);letter-spacing:.08em;margin-bottom:4px;
+  }
+  .opr-line{height:1px;background:var(--line);position:relative}
+  .opr-line::before, .opr-line::after{
+    content:'';position:absolute;top:50%;transform:translateY(-50%);
+    width:4px;height:4px;border-radius:50%;background:var(--gold);
+  }
+  .opr-line::before{left:0}
+  .opr-line::after{right:0}
+
+  /* MEMBERSHIP GRID */
+  .member-grid{
+    margin:0 16px;
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  }
+  .member-item{
+    background:#fff;border:1px solid var(--line);
+    padding:14px;cursor:pointer;
+    transition:all .25s;
+  }
+  .member-item:active{border-color:var(--gold);transform:translateY(-1px)}
+  .member-item-top{
+    display:flex;align-items:center;gap:8px;
+    padding-bottom:10px;margin-bottom:10px;
+    border-bottom:1px dashed var(--line);
+  }
+  .member-item-logo{
+    width:28px;height:28px;flex-shrink:0;
+    background:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);font-family:'Cormorant Garamond',serif;
+    font-size:13px;font-weight:600;font-style:italic;
+  }
+  .member-item-name{
+    font-family:'Manrope',sans-serif;
+    font-size:11px;font-weight:600;color:var(--navy-deep);
+    letter-spacing:.02em;line-height:1.2;
+  }
+  .member-item-name small{
+    display:block;font-family:'JetBrains Mono',monospace;
+    font-size:8px;color:var(--ink-mute);
+    letter-spacing:.1em;margin-top:2px;font-weight:400;
+  }
+  .member-item-points{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:600;color:var(--navy-deep);line-height:1;
+  }
+  .member-item-points em{font-style:italic;color:var(--gold);font-size:11px;margin-left:2px;font-weight:400}
+  .member-item-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;color:var(--ink-mute);letter-spacing:.1em;
+    text-transform:uppercase;margin-top:3px;
+  }
+
+  /* MENU LIST */
+  .menu-section{
+    margin:0 16px;background:#fff;border:1px solid var(--line);
+  }
+  .menu-item{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 18px;cursor:pointer;
+    border-bottom:1px solid var(--line);
+    transition:background .2s;
+  }
+  .menu-item:last-child{border-bottom:none}
+  .menu-item:active{background:rgba(201,169,97,.03)}
+  .menu-icon{
+    width:34px;height:34px;flex-shrink:0;
+    border:1px solid var(--line-gold);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);
+  }
+  .menu-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .menu-info{flex:1}
+  .menu-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:15px;font-weight:600;color:var(--navy-deep);
+  }
+  .menu-name em{font-style:italic;color:var(--gold);font-size:11px;margin-left:6px;font-weight:400}
+  .menu-desc{
+    font-size:11px;color:var(--ink-mute);
+    margin-top:2px;letter-spacing:.02em;
+  }
+  .menu-arrow{color:var(--ink-mute);font-size:20px}
+  .menu-badge{
+    padding:2px 6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;color:#fff;background:var(--gold);
+    letter-spacing:.08em;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:100;
+    background:rgba(250,248,243,.96);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-top:1px solid var(--line);
+    padding:10px 0 calc(10px + var(--safe-bottom));
+    display:grid;grid-template-columns:repeat(4,1fr);
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:transparent;border:none;cursor:pointer;
+    color:var(--ink-mute);padding:4px;transition:color .25s;
+    font-family:inherit;position:relative;
+    text-decoration:none;
+  }
+  .nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4}
+  .nav-item span{font-size:10px;font-weight:500;letter-spacing:.05em}
+  .nav-item.active{color:var(--navy-deep)}
+  .nav-item.active::before{content:'';position:absolute;top:0;width:20px;height:2px;background:var(--gold)}
+
+  /* TOAST */
+  .toast{
+    position:fixed;top:calc(var(--safe-top) + 70px);
+    left:50%;transform:translateX(-50%) translateY(-20px);
+    background:var(--navy-deep);color:var(--cream);
+    padding:10px 18px;font-size:12px;letter-spacing:.05em;
+    z-index:200;opacity:0;transition:all .3s;pointer-events:none;
+    border-left:2px solid var(--gold);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="profile-hero">
+  <div class="profile-top">
+    <div class="logo">
+      <span class="logo-mark">出行<em>助手</em></span>
+    </div>
+    <button class="profile-top-icon" aria-label="设置">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 008.91 20a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="profile-info">
+    <div class="profile-avatar">W</div>
+    <div>
+      <div class="profile-name">Wang Jianhua <em>王建华</em></div>
+      <div class="profile-meta">
+        <span>ID · 8 8 0 3 1 2</span>
+        <span class="dot">·</span>
+        <span>加入 2023</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tier-card">
+    <div class="tier-left">
+      <div class="mono">Global Tier</div>
+      <div class="tier-level">Platinum</div>
+      <div class="tier-progress">
+        <div class="tier-progress-fill"></div>
+      </div>
+      <div class="tier-progress-label">距 Diamond · 28,000 里程</div>
+    </div>
+    <div class="tier-right">
+      <div class="mono">Balance</div>
+      <div class="tier-points">272,070<small>pts</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK STATS -->
+<section class="quick-stats">
+  <div class="quick-stat" onclick="location.href='orders.html'">
+    <div class="quick-stat-num">12</div>
+    <div class="quick-stat-label">Orders · 订单</div>
+  </div>
+  <div class="quick-stat" onclick="scrollToFav()">
+    <div class="quick-stat-num">4<em>·</em></div>
+    <div class="quick-stat-label">Saved · 收藏</div>
+  </div>
+  <div class="quick-stat" onclick="location.href='rewards.html'">
+    <div class="quick-stat-num">8</div>
+    <div class="quick-stat-label">Coupons · 优惠</div>
+  </div>
+  <div class="quick-stat" onclick="showToast('跳转行程中心…')">
+    <div class="quick-stat-num">2<em>·</em></div>
+    <div class="quick-stat-label">Trips · 行程</div>
+  </div>
+</section>
+
+<!-- UPCOMING TRIP -->
+<div class="section-header reveal">
+  <div>
+    <div class="mono">Upcoming · 01</div>
+    <h3>即将<em>出行</em></h3>
+  </div>
+  <a class="view-all" href="orders.html">
+    全部订单
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div>
+
+<div class="order-preview reveal" onclick="location.href='boarding.html'">
+  <div class="order-preview-head">
+    <div class="order-preview-head-left">
+      <div class="order-preview-icon">东</div>
+      <div class="order-preview-title">
+        东方航空 MU5103
+        <small>NO. CXH2026042500318</small>
+      </div>
+    </div>
+    <span class="order-preview-tag">已出票 · 待乘机</span>
+  </div>
+  <div class="order-preview-route">
+    <div class="opr-side">
+      <div class="opr-time">08:30</div>
+      <div class="opr-city">上海 SHA</div>
+    </div>
+    <div class="opr-middle">
+      <div class="opr-date">04·25 · 2h 15m · 商务舱</div>
+      <div class="opr-line"></div>
+    </div>
+    <div class="opr-side right">
+      <div class="opr-time">10:45</div>
+      <div class="opr-city">北京 PEK</div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBERSHIP -->
+<div class="section-header reveal" id="memberSection">
+  <div>
+    <div class="mono">Loyalty · 02</div>
+    <h3>会员<em>积分</em></h3>
+  </div>
+  <a class="view-all" href="rewards.html">
+    兑换中心
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div>
+
+<div class="member-grid reveal">
+  <div class="member-item" onclick="location.href='rewards.html'">
+    <div class="member-item-top">
+      <div class="member-item-logo">携</div>
+      <div class="member-item-name">携程旅行<small>Ctrip · 钻石</small></div>
+    </div>
+    <div class="member-item-points">48,250 <em>pts</em></div>
+    <div class="member-item-label">可用积分</div>
+  </div>
+  <div class="member-item" onclick="location.href='rewards.html'">
+    <div class="member-item-top">
+      <div class="member-item-logo">东</div>
+      <div class="member-item-name">东方万里行<small>CES · 白金</small></div>
+    </div>
+    <div class="member-item-points">126,800 <em>mi</em></div>
+    <div class="member-item-label">可用里程</div>
+  </div>
+  <div class="member-item" onclick="location.href='rewards.html'">
+    <div class="member-item-top">
+      <div class="member-item-logo">M</div>
+      <div class="member-item-name">万豪旅享家<small>Marriott · Titanium</small></div>
+    </div>
+    <div class="member-item-points">82,400 <em>pts</em></div>
+    <div class="member-item-label">可用积分</div>
+  </div>
+  <div class="member-item" onclick="location.href='rewards.html'">
+    <div class="member-item-top">
+      <div class="member-item-logo">飞</div>
+      <div class="member-item-name">飞猪旅行<small>Fliggy · F4</small></div>
+    </div>
+    <div class="member-item-points">15,620 <em>pts</em></div>
+    <div class="member-item-label">可用积分</div>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="section-header reveal">
+  <div>
+    <div class="mono">Manage · 03</div>
+    <h3>账户<em>管理</em></h3>
+  </div>
+</div>
+
+<section class="menu-section reveal">
+  <div class="menu-item" onclick="showToast('出行人管理')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0" stroke-linecap="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">常用出行人<em>Passengers</em></div>
+      <div class="menu-desc">3 位已保存出行人</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+
+  <div class="menu-item" onclick="showToast('发票抬头管理')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">发票抬头<em>Invoice</em></div>
+      <div class="menu-desc">企业报销 · 2 个已保存</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+
+  <div class="menu-item" onclick="showToast('企业差旅')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v8a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">企业差旅<em>Corporate</em></div>
+      <div class="menu-desc">绑定企业账号 · 专属折扣</div>
+    </div>
+    <span class="menu-badge">NEW</span>
+    <span class="menu-arrow" style="margin-left:8px">›</span>
+  </div>
+
+  <div class="menu-item" onclick="showToast('支付方式管理')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 10h18M6 15h3" stroke-linecap="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">支付方式<em>Payment</em></div>
+      <div class="menu-desc">已绑定 3 张银行卡</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+
+  <div class="menu-item" onclick="showToast('消息通知')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">消息通知<em>Alerts</em></div>
+      <div class="menu-desc">价格提醒 · 行程变更</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<div class="section-header reveal">
+  <div>
+    <div class="mono">Support · 04</div>
+    <h3>帮助<em>支持</em></h3>
+  </div>
+</div>
+
+<section class="menu-section reveal" style="margin-bottom:20px">
+  <div class="menu-item" onclick="showToast('专属客服 7×24 小时在线')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">白金管家<em>Concierge</em></div>
+      <div class="menu-desc">7×24 专属客服</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+  <div class="menu-item" onclick="showToast('帮助中心')">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">帮助中心<em>Help</em></div>
+      <div class="menu-desc">常见问题 · 退改指南</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+  <div class="menu-item" onclick="confirmLogout()">
+    <div class="menu-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">退出登录<em>Sign Out</em></div>
+      <div class="menu-desc">切换账户或登出</div>
+    </div>
+    <span class="menu-arrow">›</span>
+  </div>
+</section>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html">
+    <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>首页</span>
+  </a>
+  <a class="nav-item" href="orders.html">
+    <svg viewBox="0 0 24 24"><path d="M9 11V7a3 3 0 016 0v4M5 9h14l-1 12H6L5 9z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>订单</span>
+  </a>
+  <a class="nav-item" href="rewards.html">
+    <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>里程</span>
+  </a>
+  <a class="nav-item active" href="profile.html">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0" stroke-linecap="round"/></svg>
+    <span>我的</span>
+  </a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}
+    });
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2000);
+  }
+
+  function scrollToFav(){
+    document.getElementById('memberSection').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function confirmLogout(){
+    if(confirm('确认退出登录吗？')){
+      window.location.href = 'auth.html';
+    }
+  }
+
+  document.body.addEventListener('touchstart', (e)=>{
+    if(e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+</script>
+
+</body>
+</html>

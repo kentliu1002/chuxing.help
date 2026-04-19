@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#faf8f3">
+<meta name="format-detection" content="telephone=no">
+<title>我的订单 · 出行助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0a1628;--navy:#0f2544;--navy-mid:#1a3a6b;--navy-light:#2d5694;
+    --blue-accent:#4a7fc9;--gold:#c9a961;--gold-soft:#d4b87a;
+    --cream:#f4f1ea;--paper:#faf8f3;
+    --ink:#0a1628;--ink-soft:#3a4a62;--ink-mute:#7a8599;
+    --line:rgba(10,22,40,.10);--line-gold:rgba(201,169,97,.3);
+    --safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden;width:100%}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    font-family:'Manrope','Noto Serif SC',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--paper);color:var(--ink);
+    font-weight:400;font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(72px + var(--safe-bottom));
+    min-height:100vh;
+  }
+  .serif{font-family:'Cormorant Garamond','Noto Serif SC',serif}
+  .mono{font-family:'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+
+  /* HEADER */
+  .header{
+    position:sticky;top:0;z-index:50;
+    padding:calc(var(--safe-top) + 12px) 16px 12px;
+    background:rgba(250,248,243,.94);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-bottom:1px solid var(--line);
+    display:grid;grid-template-columns:38px 1fr 38px;
+    align-items:center;gap:12px;
+  }
+  .back-btn, .header-btn{
+    width:38px;height:38px;
+    border:1px solid var(--line);background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--ink-soft);transition:all .25s;
+  }
+  .back-btn:active, .header-btn:active{transform:scale(.95);border-color:var(--gold)}
+  .back-btn svg, .header-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .header-title{text-align:center}
+  .header-title .title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:17px;font-weight:500;color:var(--navy-deep);
+  }
+  .header-title .mono{display:block;font-size:9px;color:var(--ink-mute);margin-top:2px;font-weight:400}
+
+  /* HERO */
+  .orders-hero{
+    padding:28px 20px 20px;
+    position:relative;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(201,169,97,.10), transparent 55%),
+      var(--paper);
+  }
+  .orders-hero-label{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .orders-hero-label-line{width:28px;height:1px;background:var(--gold)}
+  .orders-hero-label span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--navy-mid)}
+  .orders-hero h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:36px;font-weight:400;line-height:1;
+    color:var(--navy-deep);letter-spacing:-.01em;
+  }
+  .orders-hero h1 em{font-style:italic;color:var(--gold);font-weight:300}
+
+  /* STATS */
+  .orders-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:12px;margin-top:20px;padding-top:18px;
+    border-top:1px solid var(--line-gold);
+  }
+  .orders-stat-num{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--navy-deep);line-height:1}
+  .orders-stat-num em{font-style:italic;color:var(--gold)}
+  .orders-stat-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-top:4px}
+
+  /* FILTER TABS */
+  .filter-tabs-wrap{
+    background:var(--paper);
+    position:sticky;top:calc(var(--safe-top) + 60px);z-index:40;
+    padding:0 20px;
+  }
+  .filter-tabs{
+    display:flex;border-bottom:1px solid var(--line);
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .filter-tabs::-webkit-scrollbar{display:none}
+  .filter-tab{
+    padding:14px 16px;background:transparent;border:none;
+    color:var(--ink-mute);font-family:inherit;font-size:13px;font-weight:500;
+    cursor:pointer;border-bottom:2px solid transparent;transition:all .25s;
+    white-space:nowrap;display:flex;align-items:center;gap:6px;
+  }
+  .filter-tab-num{font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;color:var(--gold);opacity:.7}
+  .filter-tab.active{color:var(--navy-deep);border-bottom-color:var(--gold)}
+  .filter-tab.active .filter-tab-num{opacity:1}
+  .filter-tab-count{
+    padding:1px 6px;background:rgba(10,22,40,.06);
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-soft);letter-spacing:.05em;
+    border-radius:1px;
+  }
+
+  /* ORDER LIST */
+  .orders-list{padding:16px 20px 0}
+  .order-group-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--ink-mute);
+    margin:20px 0 10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .order-group-label::before, .order-group-label::after{
+    content:'';flex:1;height:1px;background:var(--line);
+  }
+  .order-group-label:first-child{margin-top:0}
+  .order-group-label em{color:var(--gold);font-style:normal}
+
+  .order-card{
+    background:#fff;border:1px solid var(--line);
+    padding:16px;margin-bottom:12px;
+    cursor:pointer;transition:all .25s;
+    position:relative;
+  }
+  .order-card:active{transform:scale(.99)}
+  .order-card.pending{border-color:var(--line-gold);background:linear-gradient(180deg,#fff,#fdfbf5)}
+  .order-card.pending::before{
+    content:'待支付';position:absolute;top:-8px;left:14px;
+    background:var(--gold);color:var(--navy-deep);
+    padding:3px 8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.15em;font-weight:600;
+  }
+  .order-card.cancelled{opacity:.6}
+
+  .order-card-top{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-bottom:12px;margin-bottom:12px;
+    border-bottom:1px dashed var(--line);
+  }
+  .order-card-left{display:flex;align-items:center;gap:10px}
+  .order-type-icon{
+    width:30px;height:30px;flex-shrink:0;
+    background:linear-gradient(135deg, var(--navy-deep), var(--navy-mid));
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:14px;
+  }
+  .order-card-title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:15px;font-weight:600;color:var(--navy-deep);
+    line-height:1.2;
+  }
+  .order-card-title small{
+    display:block;font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-mute);
+    letter-spacing:.08em;margin-top:2px;font-weight:400;
+  }
+  .order-status{
+    padding:3px 8px;font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.1em;white-space:nowrap;
+  }
+  .order-status.completed{background:rgba(42,138,76,.1);color:#2a8a4c}
+  .order-status.upcoming{background:rgba(74,127,201,.1);color:var(--blue-accent)}
+  .order-status.pending{background:rgba(201,169,97,.12);color:var(--gold)}
+  .order-status.cancelled{background:rgba(199,62,62,.08);color:#c73e3e}
+
+  .order-route{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:10px;
+  }
+  .order-route-side{flex:0 0 auto}
+  .order-route-side.right{text-align:right}
+  .order-route-time{
+    font-family:'Cormorant Garamond',serif;
+    font-size:20px;font-weight:500;color:var(--navy-deep);line-height:1;
+  }
+  .order-route-city{font-size:11px;color:var(--ink-mute);letter-spacing:.05em;margin-top:2px}
+  .order-route-middle{flex:1;text-align:center}
+  .order-route-date{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-mute);letter-spacing:.08em;margin-bottom:4px;
+  }
+  .order-route-line{height:1px;background:var(--line);position:relative}
+  .order-route-line::before, .order-route-line::after{
+    content:'';position:absolute;top:50%;transform:translateY(-50%);
+    width:4px;height:4px;border-radius:50%;background:var(--gold);
+  }
+  .order-route-line::before{left:0}
+  .order-route-line::after{right:0}
+  .order-route-line.hotel{
+    background:repeating-linear-gradient(to right, var(--line) 0, var(--line) 3px, transparent 3px, transparent 6px);
+  }
+
+  .order-card-bottom{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-top:12px;
+    border-top:1px dashed var(--line);
+  }
+  .order-price-info{display:flex;flex-direction:column;gap:2px}
+  .order-price{
+    font-family:'Cormorant Garamond',serif;
+    font-size:17px;font-weight:600;color:var(--navy-deep);line-height:1;
+  }
+  .order-price .currency{color:var(--gold);font-size:11px;margin-right:1px}
+  .order-price-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8px;color:var(--ink-mute);letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+  .order-actions{display:flex;gap:8px}
+  .order-action-btn{
+    padding:7px 14px;
+    border:1px solid var(--line);background:transparent;
+    cursor:pointer;color:var(--ink-soft);
+    font-family:'Manrope',sans-serif;font-size:11px;font-weight:500;
+    letter-spacing:.08em;
+    transition:all .25s;
+  }
+  .order-action-btn:active{transform:scale(.98)}
+  .order-action-btn.primary{
+    background:var(--navy-deep);color:var(--cream);border-color:var(--navy-deep);
+  }
+  .order-action-btn.gold{
+    background:var(--gold);color:var(--navy-deep);border-color:var(--gold);
+    font-weight:600;
+  }
+
+  /* Empty state */
+  .empty-state{
+    padding:60px 20px;text-align:center;
+  }
+  .empty-state-icon{
+    width:80px;height:80px;margin:0 auto 20px;
+    border:1px dashed var(--line-gold);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);
+    font-family:'Cormorant Garamond',serif;
+    font-size:42px;font-style:italic;font-weight:300;
+  }
+  .empty-state h3{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:500;color:var(--navy-deep);
+  }
+  .empty-state h3 em{font-style:italic;color:var(--gold)}
+  .empty-state p{
+    font-size:12px;color:var(--ink-soft);margin-top:8px;
+    max-width:220px;margin-left:auto;margin-right:auto;
+    line-height:1.7;
+  }
+  .empty-state-btn{
+    margin-top:20px;padding:12px 24px;
+    background:var(--navy-deep);color:var(--cream);
+    border:none;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:600;
+    letter-spacing:.15em;text-transform:uppercase;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:100;
+    background:rgba(250,248,243,.96);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-top:1px solid var(--line);
+    padding:10px 0 calc(10px + var(--safe-bottom));
+    display:grid;grid-template-columns:repeat(4,1fr);
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:transparent;border:none;cursor:pointer;
+    color:var(--ink-mute);padding:4px;transition:color .25s;
+    font-family:inherit;position:relative;text-decoration:none;
+  }
+  .nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4}
+  .nav-item span{font-size:10px;font-weight:500;letter-spacing:.05em}
+  .nav-item.active{color:var(--navy-deep)}
+  .nav-item.active::before{content:'';position:absolute;top:0;width:20px;height:2px;background:var(--gold)}
+
+  /* TOAST */
+  .toast{
+    position:fixed;top:calc(var(--safe-top) + 70px);
+    left:50%;transform:translateX(-50%) translateY(-20px);
+    background:var(--navy-deep);color:var(--cream);
+    padding:10px 18px;font-size:12px;letter-spacing:.05em;
+    z-index:200;opacity:0;transition:all .3s;pointer-events:none;
+    border-left:2px solid var(--gold);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <button class="back-btn" onclick="history.back()" aria-label="返回">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="header-title">
+    <div class="title">我的订单</div>
+    <div class="mono">Orders</div>
+  </div>
+  <button class="header-btn" onclick="showToast('搜索订单')" aria-label="搜索">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<!-- HERO -->
+<section class="orders-hero">
+  <div class="orders-hero-label">
+    <div class="orders-hero-label-line"></div>
+    <span>Journey Archive · 2026</span>
+  </div>
+  <h1>
+    行程<em>档案</em>
+  </h1>
+  <div class="orders-stats">
+    <div>
+      <div class="orders-stat-num">12<em>·</em></div>
+      <div class="orders-stat-label">Total · 总订单</div>
+    </div>
+    <div>
+      <div class="orders-stat-num">¥<em>48K</em></div>
+      <div class="orders-stat-label">Spent · 累计消费</div>
+    </div>
+    <div>
+      <div class="orders-stat-num">38<em>·</em></div>
+      <div class="orders-stat-label">Segments · 航段</div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER TABS -->
+<div class="filter-tabs-wrap">
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-filter="all">
+      <span class="filter-tab-num">i.</span>全部
+      <span class="filter-tab-count">12</span>
+    </button>
+    <button class="filter-tab" data-filter="pending">
+      <span class="filter-tab-num">ii.</span>待支付
+      <span class="filter-tab-count">1</span>
+    </button>
+    <button class="filter-tab" data-filter="upcoming">
+      <span class="filter-tab-num">iii.</span>待出行
+      <span class="filter-tab-count">2</span>
+    </button>
+    <button class="filter-tab" data-filter="completed">
+      <span class="filter-tab-num">iv.</span>已完成
+      <span class="filter-tab-count">8</span>
+    </button>
+    <button class="filter-tab" data-filter="cancelled">
+      <span class="filter-tab-num">v.</span>已取消
+      <span class="filter-tab-count">1</span>
+    </button>
+  </div>
+</div>
+
+<!-- ORDER LIST -->
+<section class="orders-list" id="ordersList">
+
+  <!-- PENDING -->
+  <div class="order-group-label" data-group="pending">待<em>支付</em> <span>· 1 项</span></div>
+
+  <div class="order-card pending reveal" data-status="pending" onclick="location.href='payment.html'">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✈</div>
+        <div class="order-card-title">
+          东方航空 MU5103
+          <small>NO. CXH2026042500318</small>
+        </div>
+      </div>
+      <span class="order-status pending">14:58 剩余</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">08:30</div>
+        <div class="order-route-city">上海 SHA</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">04·25 · 2h 15m · 商务舱</div>
+        <div class="order-route-line"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">10:45</div>
+        <div class="order-route-city">北京 PEK</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>3,185</span>
+        <span class="order-price-label">应付金额</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); cancelOrder()">取消</button>
+        <button class="order-action-btn gold" onclick="event.stopPropagation(); location.href='payment.html'">去支付</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div class="order-group-label" data-group="upcoming">待<em>出行</em> <span>· 2 项</span></div>
+
+  <div class="order-card reveal" data-status="upcoming" onclick="location.href='boarding.html'">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✈</div>
+        <div class="order-card-title">
+          国泰航空 CX391
+          <small>NO. CXH2026042100112</small>
+        </div>
+      </div>
+      <span class="order-status upcoming">T-3 · 已出票</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">14:20</div>
+        <div class="order-route-city">北京 PEK</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">04·22 · 3h 15m · 头等舱</div>
+        <div class="order-route-line"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">17:35</div>
+        <div class="order-route-city">香港 HKG</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>12,500</span>
+        <span class="order-price-label">已支付</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('退改规则')">退改</button>
+        <button class="order-action-btn primary" onclick="event.stopPropagation(); location.href='boarding.html'">登机牌</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-card reveal" data-status="upcoming" onclick="showToast('行程详情')">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✦</div>
+        <div class="order-card-title">
+          上海外滩华尔道夫
+          <small>NO. CXH2026042800251</small>
+        </div>
+      </div>
+      <span class="order-status upcoming">T-9 · 已确认</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">15:00</div>
+        <div class="order-route-city">入住</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">04·28 – 04·30 · 2 晚 · 豪华房</div>
+        <div class="order-route-line hotel"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">12:00</div>
+        <div class="order-route-city">退房</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>7,680</span>
+        <span class="order-price-label">已支付</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('确认函')">确认函</button>
+        <button class="order-action-btn primary" onclick="event.stopPropagation(); showToast('酒店详情')">详情</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETED -->
+  <div class="order-group-label" data-group="completed">已<em>完成</em> <span>· 8 项</span></div>
+
+  <div class="order-card reveal" data-status="completed" onclick="showToast('订单详情')">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✈</div>
+        <div class="order-card-title">
+          东方航空 MU585
+          <small>NO. CXH2026040500089</small>
+        </div>
+      </div>
+      <span class="order-status completed">已完成</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">09:40</div>
+        <div class="order-route-city">上海 PVG</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">04·05 · 11h · 商务舱</div>
+        <div class="order-route-line"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">09:15</div>
+        <div class="order-route-city">巴黎 CDG</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>24,500</span>
+        <span class="order-price-label">已完成</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('发票申请')">开票</button>
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('再次预订')">再订</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-card reveal" data-status="completed" onclick="showToast('订单详情')">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✦</div>
+        <div class="order-card-title">
+          巴黎丽兹 · 行政套房
+          <small>NO. CXH2026040500090</small>
+        </div>
+      </div>
+      <span class="order-status completed">已完成</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">15:00</div>
+        <div class="order-route-city">入住</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">04·06 – 04·10 · 4 晚</div>
+        <div class="order-route-line hotel"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">12:00</div>
+        <div class="order-route-city">退房</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>38,200</span>
+        <span class="order-price-label">已完成</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('发票申请')">开票</button>
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('再次预订')">再订</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-card reveal" data-status="completed" onclick="showToast('订单详情')">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✈</div>
+        <div class="order-card-title">
+          国航 CA1832
+          <small>NO. CXH2026032801520</small>
+        </div>
+      </div>
+      <span class="order-status completed">已完成</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">09:15</div>
+        <div class="order-route-city">上海 SHA</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">03·28 · 2h 20m · 商务舱</div>
+        <div class="order-route-line"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">11:35</div>
+        <div class="order-route-city">北京 PEK</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>3,450</span>
+        <span class="order-price-label">已完成</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('发票申请')">开票</button>
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('再次预订')">再订</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANCELLED -->
+  <div class="order-group-label" data-group="cancelled">已<em>取消</em> <span>· 1 项</span></div>
+
+  <div class="order-card cancelled reveal" data-status="cancelled" onclick="showToast('订单详情')">
+    <div class="order-card-top">
+      <div class="order-card-left">
+        <div class="order-type-icon">✈</div>
+        <div class="order-card-title">
+          南航 CZ3218
+          <small>NO. CXH2026031500778</small>
+        </div>
+      </div>
+      <span class="order-status cancelled">已取消</span>
+    </div>
+    <div class="order-route">
+      <div class="order-route-side">
+        <div class="order-route-time">13:00</div>
+        <div class="order-route-city">广州 CAN</div>
+      </div>
+      <div class="order-route-middle">
+        <div class="order-route-date">03·15 · 2h 40m · 商务舱</div>
+        <div class="order-route-line"></div>
+      </div>
+      <div class="order-route-side right">
+        <div class="order-route-time">15:40</div>
+        <div class="order-route-city">上海 SHA</div>
+      </div>
+    </div>
+    <div class="order-card-bottom">
+      <div class="order-price-info">
+        <span class="order-price"><span class="currency">¥</span>4,120</span>
+        <span class="order-price-label">已退款</span>
+      </div>
+      <div class="order-actions">
+        <button class="order-action-btn" onclick="event.stopPropagation(); showToast('查看退款详情')">退款</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- Empty state (hidden by default) -->
+<div class="empty-state" id="emptyState" style="display:none">
+  <div class="empty-state-icon">∅</div>
+  <h3>暂无<em>订单</em></h3>
+  <p>当前筛选条件下没有订单，开启您的第一段商旅之旅吧。</p>
+  <button class="empty-state-btn" onclick="location.href='index.html'">开始预订</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html">
+    <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>首页</span>
+  </a>
+  <a class="nav-item active" href="orders.html">
+    <svg viewBox="0 0 24 24"><path d="M9 11V7a3 3 0 016 0v4M5 9h14l-1 12H6L5 9z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>订单</span>
+  </a>
+  <a class="nav-item" href="rewards.html">
+    <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>里程</span>
+  </a>
+  <a class="nav-item" href="profile.html">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0" stroke-linecap="round"/></svg>
+    <span>我的</span>
+  </a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}
+    });
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // Filter
+  const tabs = document.querySelectorAll('.filter-tab');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      if(navigator.vibrate) navigator.vibrate(8);
+
+      const filter = tab.dataset.filter;
+      const cards = document.querySelectorAll('.order-card');
+      const groups = document.querySelectorAll('.order-group-label');
+      let visibleCount = 0;
+
+      cards.forEach(c=>{
+        if(filter === 'all' || c.dataset.status === filter){
+          c.style.display = '';
+          visibleCount++;
+        } else c.style.display = 'none';
+      });
+
+      groups.forEach(g=>{
+        if(filter === 'all' || g.dataset.group === filter){
+          g.style.display = '';
+        } else g.style.display = 'none';
+      });
+
+      // Empty state
+      document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+  });
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2000);
+  }
+
+  function cancelOrder(){
+    if(confirm('确认取消该订单？')){
+      showToast('订单已取消');
+    }
+  }
+
+  document.body.addEventListener('touchstart', (e)=>{
+    if(e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+</script>
+
+</body>
+</html>

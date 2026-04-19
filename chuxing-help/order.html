@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#faf8f3">
+<meta name="format-detection" content="telephone=no">
+<title>订单详情 · 出行助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0a1628;
+    --navy:#0f2544;
+    --navy-mid:#1a3a6b;
+    --blue-accent:#4a7fc9;
+    --gold:#c9a961;
+    --gold-soft:#d4b87a;
+    --cream:#f4f1ea;
+    --paper:#faf8f3;
+    --ink:#0a1628;
+    --ink-soft:#3a4a62;
+    --ink-mute:#7a8599;
+    --line:rgba(10,22,40,.10);
+    --line-gold:rgba(201,169,97,.3);
+    --safe-top:env(safe-area-inset-top);
+    --safe-bottom:env(safe-area-inset-bottom);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden;width:100%}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    font-family:'Manrope','Noto Serif SC',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--paper);color:var(--ink);
+    font-weight:400;font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(90px + var(--safe-bottom));
+    min-height:100vh;
+  }
+  .serif{font-family:'Cormorant Garamond','Noto Serif SC',serif}
+  .mono{font-family:'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+
+  /* HEADER */
+  .header{
+    position:sticky;top:0;z-index:50;
+    padding:calc(var(--safe-top) + 12px) 16px 12px;
+    background:rgba(250,248,243,.94);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-bottom:1px solid var(--line);
+    display:grid;grid-template-columns:38px 1fr 38px;
+    align-items:center;gap:12px;
+  }
+  .back-btn, .more-btn{
+    width:38px;height:38px;
+    border:1px solid var(--line);background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--ink-soft);
+    transition:all .25s;
+  }
+  .back-btn:active, .more-btn:active{transform:scale(.95);border-color:var(--gold)}
+  .back-btn svg, .more-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .header-title{
+    text-align:center;
+    font-family:'Cormorant Garamond',serif;
+    font-size:17px;font-weight:500;color:var(--navy-deep);
+  }
+  .header-title .mono{display:block;font-size:9px;color:var(--ink-mute);margin-top:2px;font-weight:400}
+
+  /* ORDER STATUS BAR */
+  .status-bar{
+    margin:20px 16px 0;
+    background:var(--navy-deep);color:var(--cream);
+    padding:18px 20px;
+    position:relative;overflow:hidden;
+  }
+  .status-bar::before{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 90% 0%, rgba(201,169,97,.15), transparent 50%),
+      radial-gradient(circle at 0% 100%, rgba(74,127,201,.1), transparent 50%);
+    pointer-events:none;
+  }
+  .status-top{
+    position:relative;z-index:2;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;
+  }
+  .status-label{
+    display:flex;align-items:center;gap:8px;
+  }
+  .status-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 3px rgba(201,169,97,.25);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 3px rgba(201,169,97,.25)}
+    50%{box-shadow:0 0 0 6px rgba(201,169,97,0)}
+  }
+  .status-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px;font-weight:500;color:var(--gold-soft);
+    font-style:italic;
+  }
+  .status-countdown{
+    text-align:right;
+  }
+  .status-countdown .mono{color:var(--gold-soft);font-size:8px}
+  .status-time{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:600;color:var(--cream);
+    line-height:1;margin-top:2px;
+  }
+  .status-time small{font-size:12px;color:var(--gold-soft);margin-left:4px;font-weight:400}
+
+  .status-bar-order{
+    position:relative;z-index:2;
+    padding-top:14px;
+    border-top:1px solid rgba(201,169,97,.15);
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:rgba(244,241,234,.65);
+    letter-spacing:.1em;
+  }
+  .status-bar-order span:last-child{color:var(--gold-soft)}
+
+  /* SECTION */
+  .section{
+    margin:20px 16px 0;
+    background:#fff;border:1px solid var(--line);
+  }
+  .section-head{
+    padding:16px 20px 14px;
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .section-head h3{
+    font-family:'Cormorant Garamond',serif;
+    font-size:18px;font-weight:600;color:var(--navy-deep);
+  }
+  .section-head h3 em{font-style:italic;color:var(--gold)}
+  .section-head .mono{color:var(--ink-mute)}
+
+  /* FLIGHT DETAIL */
+  .flight-detail{padding:20px}
+  .flight-airline{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-bottom:14px;margin-bottom:14px;
+    border-bottom:1px dashed var(--line);
+  }
+  .flight-airline-left{display:flex;align-items:center;gap:10px}
+  .airline-icon{
+    width:36px;height:36px;
+    background:linear-gradient(135deg, var(--navy-deep), var(--navy-mid));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    color:var(--gold);font-size:16px;font-weight:500;
+    border:1px solid var(--line-gold);
+  }
+  .airline-info{display:flex;flex-direction:column;gap:2px}
+  .airline-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px;font-weight:600;color:var(--navy-deep);
+  }
+  .airline-flight{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--ink-mute);letter-spacing:.08em;
+  }
+  .flight-cabin{
+    padding:4px 10px;
+    background:rgba(201,169,97,.1);
+    border:1px solid var(--line-gold);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.1em;
+    color:var(--gold);text-transform:uppercase;
+  }
+
+  .flight-route{
+    display:grid;grid-template-columns:1fr auto 1fr;
+    gap:16px;align-items:center;
+    padding:8px 0;
+  }
+  .route-point{display:flex;flex-direction:column;gap:4px}
+  .route-point.right{text-align:right}
+  .route-time{
+    font-family:'Cormorant Garamond',serif;
+    font-size:30px;font-weight:500;color:var(--navy-deep);
+    line-height:1;
+  }
+  .route-date{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-mute);letter-spacing:.08em;
+  }
+  .route-airport{
+    font-family:'Cormorant Garamond',serif;
+    font-size:14px;color:var(--ink-soft);font-weight:500;
+    margin-top:2px;
+  }
+  .route-terminal{font-size:11px;color:var(--ink-mute);letter-spacing:.05em}
+
+  .route-middle{text-align:center;min-width:90px}
+  .route-duration{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--ink-mute);letter-spacing:.08em;
+    margin-bottom:6px;
+  }
+  .route-line{
+    position:relative;height:1px;
+    background:linear-gradient(to right, transparent, var(--line-gold), transparent);
+    margin:6px 0;
+  }
+  .route-line::before, .route-line::after{
+    content:'';position:absolute;top:50%;
+    width:5px;height:5px;border-radius:50%;
+    background:var(--gold);transform:translateY(-50%);
+  }
+  .route-line::before{left:0}
+  .route-line::after{right:0}
+  .route-plane{
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    font-size:14px;color:var(--gold);
+    background:#fff;padding:0 6px;
+  }
+  .route-stop{
+    font-size:10px;color:var(--gold);letter-spacing:.1em;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .flight-features{
+    display:flex;gap:6px;flex-wrap:wrap;
+    margin-top:14px;padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  .flight-feature{
+    padding:5px 10px;
+    background:rgba(10,22,40,.04);
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-soft);letter-spacing:.08em;
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:5px;
+  }
+  .flight-feature svg{width:10px;height:10px;stroke:var(--gold);fill:none;stroke-width:1.8}
+
+  /* PASSENGER */
+  .passenger-list{padding:4px 20px}
+  .passenger-item{
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .passenger-item:last-child{border-bottom:none}
+  .passenger-info{display:flex;flex-direction:column;gap:3px}
+  .passenger-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:17px;font-weight:600;color:var(--navy-deep);
+  }
+  .passenger-name em{font-style:italic;color:var(--gold);font-size:13px;margin-left:6px}
+  .passenger-id{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--ink-mute);letter-spacing:.08em;
+  }
+  .passenger-edit{
+    background:transparent;border:1px solid var(--line);
+    padding:6px 12px;cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.15em;
+    color:var(--ink-soft);text-transform:uppercase;
+    transition:all .25s;
+  }
+  .passenger-edit:active{border-color:var(--gold);color:var(--gold)}
+
+  .add-passenger{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px;margin:4px 20px 16px;
+    border:1px dashed var(--line-gold);
+    background:transparent;cursor:pointer;
+    color:var(--gold);
+    font-family:'Manrope',sans-serif;
+    font-size:12px;letter-spacing:.1em;font-weight:500;
+    transition:all .25s;width:calc(100% - 40px);
+  }
+  .add-passenger:active{background:rgba(201,169,97,.05)}
+  .add-passenger svg{width:14px;height:14px}
+
+  /* CONTACT */
+  .contact-list{padding:4px 20px 16px}
+  .contact-row{
+    padding:14px 0;
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .contact-row:last-child{border-bottom:none}
+  .contact-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--ink-mute);
+    letter-spacing:.12em;text-transform:uppercase;
+  }
+  .contact-value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px;color:var(--navy-deep);font-weight:500;
+  }
+  .contact-arrow{color:var(--ink-mute);font-size:18px}
+
+  /* SERVICES */
+  .services-list{padding:4px 20px 16px}
+  .service-row{
+    padding:14px 0;
+    display:flex;justify-content:space-between;align-items:flex-start;
+    border-bottom:1px solid var(--line);gap:16px;
+  }
+  .service-row:last-child{border-bottom:none}
+  .service-info{flex:1}
+  .service-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:15px;font-weight:600;color:var(--navy-deep);
+  }
+  .service-desc{
+    font-size:11px;color:var(--ink-mute);line-height:1.6;
+    margin-top:3px;
+  }
+  .service-right{
+    display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  }
+  .service-price{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px;font-weight:600;color:var(--navy-deep);
+  }
+  .service-price .currency{color:var(--gold);font-size:11px;margin-right:1px}
+  /* Toggle */
+  .toggle{
+    width:38px;height:22px;border-radius:22px;
+    background:rgba(10,22,40,.15);
+    position:relative;cursor:pointer;transition:background .25s;
+  }
+  .toggle::after{
+    content:'';position:absolute;top:2px;left:2px;
+    width:18px;height:18px;border-radius:50%;
+    background:#fff;transition:transform .25s;
+    box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle.on{background:var(--gold)}
+  .toggle.on::after{transform:translateX(16px)}
+
+  /* POINTS */
+  .points-card{
+    margin:20px 16px 0;
+    background:linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-mid) 100%);
+    color:var(--cream);padding:18px 20px;
+    position:relative;overflow:hidden;
+  }
+  .points-card::before{
+    content:'';position:absolute;top:-30%;right:-10%;
+    width:60%;height:160%;
+    background:radial-gradient(ellipse, rgba(201,169,97,.2), transparent 60%);
+    pointer-events:none;
+  }
+  .points-head{
+    position:relative;z-index:2;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;
+  }
+  .points-title{
+    display:flex;align-items:center;gap:10px;
+  }
+  .points-title .serif{
+    font-size:17px;font-weight:600;color:var(--gold-soft);
+    font-style:italic;
+  }
+  .points-available{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:rgba(244,241,234,.6);letter-spacing:.1em;
+    text-align:right;
+  }
+  .points-available strong{color:var(--gold-soft);font-size:11px;display:block;margin-top:2px}
+
+  .points-toggle{
+    position:relative;z-index:2;
+    padding:12px 0;
+    display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid rgba(201,169,97,.15);
+  }
+  .points-value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:15px;color:var(--cream);
+  }
+  .points-value strong{color:var(--gold);font-weight:600}
+
+  /* PRICE SUMMARY */
+  .price-summary{
+    margin:20px 16px 0;
+    background:#fff;border:1px solid var(--line);
+    padding:18px 20px;
+  }
+  .price-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;font-size:13px;
+  }
+  .price-row .label{color:var(--ink-soft)}
+  .price-row .value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:15px;color:var(--navy-deep);font-weight:500;
+  }
+  .price-row.discount .value{color:#c9a961}
+  .price-total{
+    margin-top:10px;padding-top:14px;
+    border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;align-items:flex-end;
+  }
+  .price-total-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--ink-soft);
+  }
+  .price-total-value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:36px;font-weight:600;color:var(--navy-deep);
+    line-height:1;
+  }
+  .price-total-value .currency{color:var(--gold);font-size:18px;margin-right:2px}
+
+  /* BOTTOM BAR */
+  .bottom-bar{
+    position:fixed;bottom:0;left:0;right:0;z-index:100;
+    background:rgba(250,248,243,.98);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-top:1px solid var(--line);
+    padding:14px 16px calc(14px + var(--safe-bottom));
+    display:grid;grid-template-columns:auto 1fr;gap:14px;
+    align-items:center;
+  }
+  .bottom-price{display:flex;flex-direction:column;gap:1px}
+  .bottom-price-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;color:var(--ink-mute);letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .bottom-price-value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:24px;font-weight:600;color:var(--navy-deep);
+    line-height:1;
+  }
+  .bottom-price-value .currency{color:var(--gold);font-size:13px}
+  .btn-pay{
+    padding:16px;
+    background:var(--navy-deep);color:var(--cream);
+    border:none;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:600;
+    letter-spacing:.15em;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:all .25s;
+  }
+  .btn-pay:active{transform:scale(.98);background:var(--gold);color:var(--navy-deep)}
+  .btn-pay svg{width:14px;height:14px}
+
+  /* TOAST */
+  .toast{
+    position:fixed;top:calc(var(--safe-top) + 70px);
+    left:50%;transform:translateX(-50%) translateY(-20px);
+    background:var(--navy-deep);color:var(--cream);
+    padding:10px 18px;font-size:12px;letter-spacing:.05em;
+    z-index:200;opacity:0;transition:all .3s;pointer-events:none;
+    border-left:2px solid var(--gold);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:300;
+    background:rgba(10,22,40,.5);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    opacity:0;pointer-events:none;
+    transition:opacity .3s;
+  }
+  .modal-overlay.show{opacity:1;pointer-events:auto}
+  .modal{
+    position:fixed;left:0;right:0;bottom:0;z-index:301;
+    background:var(--paper);
+    border-top-left-radius:16px;border-top-right-radius:16px;
+    padding:18px 20px calc(20px + var(--safe-bottom));
+    transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    max-height:80vh;overflow-y:auto;
+  }
+  .modal.show{transform:translateY(0)}
+  .modal-handle{
+    width:36px;height:4px;border-radius:2px;
+    background:var(--line);
+    margin:0 auto 16px;
+  }
+  .modal h4{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;font-weight:600;color:var(--navy-deep);
+    margin-bottom:4px;
+  }
+  .modal h4 em{font-style:italic;color:var(--gold)}
+  .modal p{
+    font-size:12px;color:var(--ink-soft);margin-bottom:16px;
+    line-height:1.7;
+  }
+  .modal-field{
+    display:flex;flex-direction:column;gap:6px;
+    border-bottom:1px solid var(--line);
+    padding:10px 0 14px;margin-bottom:14px;
+  }
+  .modal-field label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--ink-mute);
+  }
+  .modal-field input, .modal-field select{
+    background:transparent;border:none;outline:none;
+    font-family:'Cormorant Garamond',serif;
+    font-size:18px;font-weight:500;color:var(--navy-deep);
+    padding:2px 0;
+    -webkit-appearance:none;appearance:none;
+  }
+  .modal-actions{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;
+  }
+  .modal-btn{
+    padding:14px;border:none;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:600;
+    letter-spacing:.15em;text-transform:uppercase;
+    transition:all .25s;
+  }
+  .modal-btn.cancel{background:rgba(10,22,40,.06);color:var(--ink-soft)}
+  .modal-btn.confirm{background:var(--navy-deep);color:var(--cream)}
+  .modal-btn:active{transform:scale(.98)}
+
+  @media (min-width:414px){
+    .route-time{font-size:34px}
+    .price-total-value{font-size:42px}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <button class="back-btn" onclick="history.back()" aria-label="返回">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="header-title">
+    订单详情
+    <div class="mono">Order Review</div>
+  </div>
+  <button class="more-btn" aria-label="更多">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<!-- STATUS -->
+<div class="status-bar">
+  <div class="status-top">
+    <div class="status-label">
+      <div class="status-dot"></div>
+      <span class="status-name">Pending Payment · 待支付</span>
+    </div>
+    <div class="status-countdown">
+      <div class="mono">SUPPORT HOLDS</div>
+      <div class="status-time" id="countdown">14:58 <small>剩余</small></div>
+    </div>
+  </div>
+  <div class="status-bar-order">
+    <span>NO. CXH2026042500318</span>
+    <span>价格已锁定</span>
+  </div>
+</div>
+
+<!-- FLIGHT -->
+<section class="section">
+  <div class="section-head">
+    <h3>航程<em>明细</em></h3>
+    <span class="mono">Itinerary · 01</span>
+  </div>
+  <div class="flight-detail">
+    <div class="flight-airline">
+      <div class="flight-airline-left">
+        <div class="airline-icon">东</div>
+        <div class="airline-info">
+          <span class="airline-name">东方航空</span>
+          <span class="airline-flight">MU5103 · 空客 A350</span>
+        </div>
+      </div>
+      <div class="flight-cabin">商务舱 · J</div>
+    </div>
+
+    <div class="flight-route">
+      <div class="route-point">
+        <div class="route-time">08:30</div>
+        <div class="route-date">2026 · 04 · 25 · 周六</div>
+        <div class="route-airport">上海 虹桥</div>
+        <div class="route-terminal">SHA · T2 航站楼</div>
+      </div>
+      <div class="route-middle">
+        <div class="route-duration">2h 15m</div>
+        <div class="route-line">
+          <span class="route-plane">✈</span>
+        </div>
+        <div class="route-stop">直飞</div>
+      </div>
+      <div class="route-point right">
+        <div class="route-time">10:45</div>
+        <div class="route-date">2026 · 04 · 25</div>
+        <div class="route-airport">北京 首都</div>
+        <div class="route-terminal">PEK · T2 航站楼</div>
+      </div>
+    </div>
+
+    <div class="flight-features">
+      <span class="flight-feature">
+        <svg viewBox="0 0 24 24"><path d="M20 7l-8 8-4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        行李 40KG
+      </span>
+      <span class="flight-feature">
+        <svg viewBox="0 0 24 24"><path d="M20 7l-8 8-4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        贵宾休息室
+      </span>
+      <span class="flight-feature">
+        <svg viewBox="0 0 24 24"><path d="M20 7l-8 8-4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        优先值机
+      </span>
+      <span class="flight-feature">
+        <svg viewBox="0 0 24 24"><path d="M20 7l-8 8-4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        机上 WiFi
+      </span>
+      <span class="flight-feature">
+        <svg viewBox="0 0 24 24"><path d="M20 7l-8 8-4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        精选餐食
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- PASSENGER -->
+<section class="section">
+  <div class="section-head">
+    <h3>出行<em>人</em></h3>
+    <span class="mono">Passengers · 02</span>
+  </div>
+  <div class="passenger-list">
+    <div class="passenger-item">
+      <div class="passenger-info">
+        <div class="passenger-name">Wang Jianhua <em>王建华</em></div>
+        <div class="passenger-id">身份证 · **** **** 1988</div>
+      </div>
+      <button class="passenger-edit" onclick="showModal()">编辑</button>
+    </div>
+  </div>
+  <button class="add-passenger" onclick="showToast('选择或添加常用出行人')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    添加出行人
+  </button>
+</section>
+
+<!-- CONTACT -->
+<section class="section">
+  <div class="section-head">
+    <h3>联系<em>方式</em></h3>
+    <span class="mono">Contact · 03</span>
+  </div>
+  <div class="contact-list">
+    <div class="contact-row">
+      <div class="contact-label">Mobile · 手机</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="contact-value">+86 138 **** 5632</div>
+        <span class="contact-arrow">›</span>
+      </div>
+    </div>
+    <div class="contact-row">
+      <div class="contact-label">Email · 邮箱</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="contact-value" style="font-size:14px">w.jianhua@**.com</div>
+        <span class="contact-arrow">›</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section">
+  <div class="section-head">
+    <h3>增值<em>服务</em></h3>
+    <span class="mono">Add-ons · 04</span>
+  </div>
+  <div class="services-list">
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-name">航班延误保障</div>
+        <div class="service-desc">延误 3 小时以上赔付 ¥500，覆盖取消与改签风险</div>
+      </div>
+      <div class="service-right">
+        <div class="service-price"><span class="currency">¥</span>45</div>
+        <div class="toggle on" onclick="toggleSwitch(this, 45)"></div>
+      </div>
+    </div>
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-name">机场贵宾厅</div>
+        <div class="service-desc">上海虹桥 T2 VIP 休息室 · 餐饮 & 淋浴</div>
+      </div>
+      <div class="service-right">
+        <div class="service-price"><span class="currency">¥</span>188</div>
+        <div class="toggle" onclick="toggleSwitch(this, 188)"></div>
+      </div>
+    </div>
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-name">接送机专车</div>
+        <div class="service-desc">北京首都 T2 → 国贸 CBD · 豪华轿车</div>
+      </div>
+      <div class="service-right">
+        <div class="service-price"><span class="currency">¥</span>268</div>
+        <div class="toggle" onclick="toggleSwitch(this, 268)"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POINTS / MEMBERSHIP -->
+<div class="points-card">
+  <div class="points-head">
+    <div class="points-title">
+      <span class="serif">东方万里行 · 白金</span>
+    </div>
+    <div class="points-available">
+      AVAILABLE<br>
+      <strong>126,800 里程</strong>
+    </div>
+  </div>
+  <div class="points-toggle">
+    <div class="points-value">使用 <strong>15,000</strong> 里程抵扣 <strong>¥150</strong></div>
+    <div class="toggle on" onclick="togglePoints(this)"></div>
+  </div>
+</div>
+
+<!-- PRICE SUMMARY -->
+<div class="price-summary">
+  <div class="price-row">
+    <span class="label">商务舱票价 × 1</span>
+    <span class="value" data-base>¥3,280</span>
+  </div>
+  <div class="price-row">
+    <span class="label">机场建设费 + 燃油附加</span>
+    <span class="value">¥90</span>
+  </div>
+  <div class="price-row" id="addonRow">
+    <span class="label">增值服务</span>
+    <span class="value" id="addonValue">¥45</span>
+  </div>
+  <div class="price-row discount">
+    <span class="label">里程抵扣</span>
+    <span class="value" id="pointsValue">-¥150</span>
+  </div>
+  <div class="price-row discount">
+    <span class="label">白金会员折扣</span>
+    <span class="value">-¥80</span>
+  </div>
+  <div class="price-total">
+    <div>
+      <div class="price-total-label">Total · 实付</div>
+    </div>
+    <div class="price-total-value"><span class="currency">¥</span><span id="totalValue">3,185</span></div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bottom-price">
+    <span class="bottom-price-label">Total</span>
+    <span class="bottom-price-value"><span class="currency">¥</span><span id="bottomTotal">3,185</span></span>
+  </div>
+  <button class="btn-pay" onclick="goToPayment()">
+    去支付
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<!-- Modal for edit passenger -->
+<div class="modal-overlay" id="modalOverlay" onclick="hideModal()"></div>
+<div class="modal" id="modal">
+  <div class="modal-handle"></div>
+  <h4>编辑<em>出行人</em></h4>
+  <p>请确保身份证件信息与登机证件一致，以免影响出行。</p>
+  <div class="modal-field">
+    <label>Name · 姓名</label>
+    <input type="text" value="王建华" />
+  </div>
+  <div class="modal-field">
+    <label>Type · 证件类型</label>
+    <select>
+      <option>身份证</option>
+      <option>护照</option>
+      <option>港澳通行证</option>
+      <option>台胞证</option>
+    </select>
+  </div>
+  <div class="modal-field">
+    <label>ID · 证件号码</label>
+    <input type="text" value="310101********1988" />
+  </div>
+  <div class="modal-actions">
+    <button class="modal-btn cancel" onclick="hideModal()">取消</button>
+    <button class="modal-btn confirm" onclick="confirmEdit()">确认</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // State
+  let state = {
+    base: 3280 + 90,
+    addons: 45,
+    points: 150,
+    memberDiscount: 80,
+  };
+
+  function recalc(){
+    const total = state.base + state.addons - state.points - state.memberDiscount;
+    document.getElementById('totalValue').textContent = total.toLocaleString();
+    document.getElementById('bottomTotal').textContent = total.toLocaleString();
+    document.getElementById('addonValue').textContent = '¥' + state.addons;
+    document.getElementById('pointsValue').textContent = state.points > 0 ? '-¥' + state.points : '¥0';
+  }
+
+  // Toggle add-on
+  function toggleSwitch(el, price){
+    el.classList.toggle('on');
+    if(navigator.vibrate) navigator.vibrate(8);
+    if(el.classList.contains('on')){
+      state.addons += price;
+    } else {
+      state.addons -= price;
+    }
+    recalc();
+  }
+
+  // Toggle points
+  function togglePoints(el){
+    el.classList.toggle('on');
+    if(navigator.vibrate) navigator.vibrate(8);
+    state.points = el.classList.contains('on') ? 150 : 0;
+    recalc();
+    showToast(el.classList.contains('on') ? '已使用 15,000 里程' : '已取消里程抵扣');
+  }
+
+  // Countdown
+  let seconds = 14 * 60 + 58;
+  function updateCountdown(){
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    document.getElementById('countdown').innerHTML =
+      String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + ' <small>剩余</small>';
+    seconds--;
+    if(seconds < 0) seconds = 0;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // Modal
+  function showModal(){
+    document.getElementById('modalOverlay').classList.add('show');
+    document.getElementById('modal').classList.add('show');
+    if(navigator.vibrate) navigator.vibrate(8);
+  }
+  function hideModal(){
+    document.getElementById('modalOverlay').classList.remove('show');
+    document.getElementById('modal').classList.remove('show');
+  }
+  function confirmEdit(){
+    hideModal();
+    showToast('出行人信息已更新');
+  }
+
+  // Payment
+  function goToPayment(){
+    if(navigator.vibrate) navigator.vibrate(15);
+    window.location.href = 'payment.html';
+  }
+
+  // Toast
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2000);
+  }
+
+  document.body.addEventListener('touchstart', (e)=>{
+    if(e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+</script>
+
+</body>
+</html>
